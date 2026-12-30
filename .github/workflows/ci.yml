@@ -77,7 +77,7 @@ jobs:
           IMAGE_OWNER: ${{ github.repository_owner }}
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login "$REGISTRY" -u "${{ github.actor }}" --password-stdin
-          docker tag agrisense-backend:${{ github.sha }} "$REGISTRY/$IMAGE_OWNER/agrisense/backend:${{ github.sha }}"
-          docker tag agrisense-frontend:${{ github.sha }} "$REGISTRY/$IMAGE_OWNER/agrisense/frontend:${{ github.sha }}"
-          docker push "$REGISTRY/$IMAGE_OWNER/agrisense/backend:${{ github.sha }}"
-          docker push "$REGISTRY/$IMAGE_OWNER/agrisense/frontend:${{ github.sha }}"
+          docker tag agrisense-backend:${{ github.sha }} "$REGISTRY/$IMAGE_OWNER/agrisense-backend:${{ github.sha }}"
+          docker tag agrisense-frontend:${{ github.sha }} "$REGISTRY/$IMAGE_OWNER/agrisense-frontend:${{ github.sha }}"
+          docker push "$REGISTRY/$IMAGE_OWNER/agrisense-backend:${{ github.sha }}"
+          docker push "$REGISTRY/$IMAGE_OWNER/agrisense-frontend:${{ github.sha }}"
