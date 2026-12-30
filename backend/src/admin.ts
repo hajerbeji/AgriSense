@@ -1,0 +1,19 @@
+import {Body,Controller,Get,Param,Patch,Post,Req} from '@nestjs/common';
+import {ApiBearerAuth,ApiTags} from '@nestjs/swagger';
+import {InjectRepository} from '@nestjs/typeorm';
+import {Repository} from 'typeorm';
+import * as bcrypt from 'bcryptjs';
+import {AuditLog,Organization,User} from './entities';
+import {Protected,Roles} from './auth';
+import {AdminUserDto,AdminUserUpdateDto,OrganizationDto,OrganizationUpdateDto} from './resource-dto';
+
+@ApiTags('administration') @ApiBearerAuth() @Controller('v1/admin')
+export class AdminController {
+ constructor(@InjectRepository(Organization) private organizations:Repository<Organization>,@InjectRepository(User) private users:Repository<User>,@InjectRepository(AuditLog) private audit:Repository<AuditLog>){ }
+ @Get('organizations') @Protected() @Roles('ADMIN') listOrganizations(){return this.organizations.find({order:{name:'ASC'}});}
+ @Post('organizations') @Protected() @Roles('ADMIN') async createOrganization(@Body() body:OrganizationDto,@Req() req:any){return this.organizations.manager.transaction(async manager=>{const org=await manager.getRepository(Organization).save({name:body.name});await manager.getRepository(AuditLog).save({organizationId:org.id,userId:req.user.sub,action:'CREATE',resource:'organization',resourceId:org.id,metadata:{name:org.name}});return org;});}
+ @Patch('organizations/:id') @Protected() @Roles('ADMIN') async updateOrganization(@Param('id') id:string,@Body() body:OrganizationUpdateDto,@Req() req:any){return this.organizations.manager.transaction(async manager=>{const org=await manager.getRepository(Organization).findOneBy({id});if(!org)return null;if(body.name)org.name=body.name;const saved=await manager.getRepository(Organization).save(org);await manager.getRepository(AuditLog).save({organizationId:org.id,userId:req.user.sub,action:'UPDATE',resource:'organization',resourceId:org.id,metadata:{...body}});return saved;});}
+ @Get('users') @Protected() @Roles('ADMIN','MANAGER') listUsers(@Req() req:any){return this.users.find({where:{organizationId:req.user.organizationId},select:['id','email','name','role','organizationId','active','createdAt']});}
+ @Post('users') @Protected() @Roles('ADMIN','MANAGER') async createUser(@Body() body:AdminUserDto,@Req() req:any){const passwordHash=await bcrypt.hash(body.password,12);const organizationId=req.user.role==='ADMIN'?(body.organizationId||req.user.organizationId):req.user.organizationId;return this.users.manager.transaction(async manager=>{const user=await manager.getRepository(User).save({email:body.email,name:body.name,role:body.role as 'ADMIN'|'MANAGER'|'OPERATOR',organizationId,active:body.active!==false,passwordHash});await manager.getRepository(AuditLog).save({organizationId,userId:req.user.sub,action:'CREATE',resource:'user',resourceId:user.id,metadata:{email:user.email,role:user.role}});return user;});}
+ @Patch('users/:id') @Protected() @Roles('ADMIN','MANAGER') async updateUser(@Param('id') id:string,@Body() body:AdminUserUpdateDto,@Req() req:any){return this.users.manager.transaction(async manager=>{const user=await manager.getRepository(User).findOneBy({id,organizationId:req.user.organizationId});if(!user)return null;if(body.name!==undefined)user.name=body.name;if(body.role!==undefined)user.role=body.role as 'ADMIN'|'MANAGER'|'OPERATOR';if(body.organizationId!==undefined&&req.user.role==='ADMIN')user.organizationId=body.organizationId;if(body.active!==undefined)user.active=body.active;if(body.password)user.passwordHash=await bcrypt.hash(body.password,12);const saved=await manager.getRepository(User).save(user);await manager.getRepository(AuditLog).save({organizationId:user.organizationId,userId:req.user.sub,action:'UPDATE',resource:'user',resourceId:user.id,metadata:{...body,password:undefined}});return saved;});}
+}

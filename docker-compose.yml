@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: agrisense
+      MYSQL_USER: agrisense
+      MYSQL_PASSWORD: agrisense_dev
+      MYSQL_ROOT_PASSWORD: root_dev_only
+    volumes: ["mysql_data:/var/lib/mysql"]
+    ports: ["127.0.0.1:3307:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_dev_only"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      NODE_ENV: development
+      DATABASE_URL: mysql://agrisense:agrisense_dev@mysql:3306/agrisense?allowPublicKeyRetrieval=true&ssl=false
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: agrisense
+      DB_PASSWORD: agrisense_dev
+      DB_NAME: agrisense
+      JWT_SECRET: local-change-me
+      CORS_ORIGIN: http://localhost:4200
+      SIMULATOR_ENABLED: "true"
+      TYPEORM_SYNCHRONIZE: "false"
+      RUN_MIGRATIONS: "true"
+      MISSING_READING_AFTER_MS: "30000"
+    ports: ["3000:3000"]
+    depends_on:
+      mysql: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  frontend:
+    build: ./frontend
+    ports: ["4200:80"]
+    depends_on: [backend]
+volumes:
+  mysql_data:

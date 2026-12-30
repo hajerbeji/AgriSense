@@ -1,0 +1,24 @@
+services:
+  backend:
+    image: ${REGISTRY}/agrisense/backend:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGIN: ${FRONTEND_URL}
+      TYPEORM_SYNCHRONIZE: "false"
+      SIMULATOR_ENABLED: "false"
+      RUN_MIGRATIONS: "true"
+      DB_SSL: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  frontend:
+    image: ${REGISTRY}/agrisense/frontend:${IMAGE_TAG}
+    restart: unless-stopped
+    ports: ["80:80"]
+    depends_on: [backend]

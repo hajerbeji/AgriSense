@@ -1,0 +1,12 @@
+import {mkdir, writeFile} from 'node:fs/promises';
+const base=process.env.AGRISENSE_API||'http://localhost:3000/api';
+const email=process.env.AGRISENSE_EMAIL||'manager@agrisense.local';
+const password=process.env.AGRISENSE_PASSWORD||'Demo123!';
+const requests=Number(process.env.LOAD_REQUESTS||100);
+const login=await fetch(`${base}/v1/auth/login`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
+if(!login.ok) throw new Error(`Login failed: ${login.status}`);
+const {accessToken}=await login.json(); const start=performance.now(); let errors=0; const latencies=[];
+await Promise.all(Array.from({length:requests},async()=>{const t=performance.now();const r=await fetch(`${base}/v1/dashboard`,{headers:{authorization:`Bearer ${accessToken}`}});latencies.push(performance.now()-t);if(!r.ok)errors++;}));
+latencies.sort((a,b)=>a-b);const elapsed=performance.now()-start;const percentile=p=>latencies[Math.min(latencies.length-1,Math.floor(latencies.length*p))];
+const report={workload:{requests,endpoint:'/v1/dashboard'},environment:{api:base},latencyMs:{p50:Number(percentile(.5).toFixed(2)),p95:Number(percentile(.95).toFixed(2)),max:Number(percentile(1).toFixed(2))},throughputRps:Number((requests/(elapsed/1000)).toFixed(2)),errors,elapsedMs:Number(elapsed.toFixed(2)),generatedAt:new Date().toISOString()};
+await mkdir('artifacts',{recursive:true}); await writeFile('artifacts/load-test-report.json',JSON.stringify(report,null,2)); console.log(JSON.stringify(report,null,2));

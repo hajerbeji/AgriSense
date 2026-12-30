@@ -1,0 +1,18 @@
+{
+  "workload": {
+    "requests": 100,
+    "endpoint": "/v1/dashboard"
+  },
+  "environment": {
+    "api": "http://localhost:3000/api"
+  },
+  "latencyMs": {
+    "p50": 312.79,
+    "p95": 470.58,
+    "max": 477.53
+  },
+  "throughputRps": 204.52,
+  "errors": 0,
+  "elapsedMs": 488.94,
+  "generatedAt": "2026-12-30T10:03:50.869Z"
+}

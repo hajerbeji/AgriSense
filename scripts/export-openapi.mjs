@@ -1,0 +1,1 @@
+const base=process.env.AGRISENSE_API||'http://localhost:3000';const response=await fetch(`${base}/api/docs-json`);if(!response.ok)throw new Error(`OpenAPI endpoint returned ${response.status}`);const spec=await response.text();await import('node:fs/promises').then(fs=>fs.writeFile('openapi.json',spec));console.log('Wrote openapi.json from live Swagger endpoint');

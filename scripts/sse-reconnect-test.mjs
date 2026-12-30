@@ -1,0 +1,15 @@
+const base = process.env.AGRISENSE_API || 'http://localhost:3000/api';
+const login = await fetch(`${base}/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: process.env.AGRISENSE_EMAIL || 'manager@agrisense.local', password: process.env.AGRISENSE_PASSWORD || 'Demo123!' }) });
+if (!login.ok) throw new Error(`Login failed: ${login.status}`);
+const { accessToken } = await login.json();
+const headers = { authorization: `Bearer ${accessToken}`, accept: 'text/event-stream' };
+const readEvent = async (controller) => { const response = await fetch(`${base}/v1/dashboard/stream`, { headers, signal: controller.signal }); if (!response.ok || !response.body) throw new Error(`SSE failed: ${response.status}`); const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = ''; while (true) { const chunk = await reader.read(); if (chunk.done) return false; buffer += decoder.decode(chunk.value, { stream: true }); if (buffer.includes('data:')) return true; } };
+const first = new AbortController();
+const firstEvent = await Promise.race([readEvent(first), new Promise((_, reject) => setTimeout(() => reject(new Error('First SSE event timeout')), 12000))]);
+if (!firstEvent) throw new Error('First SSE connection closed without data');
+first.abort();
+const second = new AbortController();
+const secondEvent = await Promise.race([readEvent(second), new Promise((_, reject) => setTimeout(() => reject(new Error('Reconnect SSE event timeout')), 12000))]);
+second.abort();
+if (!secondEvent) throw new Error('Reconnected SSE stream closed without data');
+console.log(JSON.stringify({ status: 'ok', checks: ['initial-event', 'abort', 'reconnected-event'], base }, null, 2));

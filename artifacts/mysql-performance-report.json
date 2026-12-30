@@ -1,0 +1,233 @@
+{
+  "generatedAt": "2026-12-30T10:02:29.752Z",
+  "database": "agrisense",
+  "indexes": [
+    {
+      "TABLE_NAME": "audit_logs",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "crops",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "devices",
+      "INDEX_NAME": "IDX_190fa9fd55b3263df273e808cd",
+      "COLUMN_NAME": "serialNumber",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "devices",
+      "INDEX_NAME": "idx_devices_org_status",
+      "COLUMN_NAME": "organizationId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "devices",
+      "INDEX_NAME": "idx_devices_org_status",
+      "COLUMN_NAME": "status",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "devices",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "farms",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "incident_history",
+      "INDEX_NAME": "IDX_b1fbb779d0ea4c9c0c35b982db",
+      "COLUMN_NAME": "incidentId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "incident_history",
+      "INDEX_NAME": "IDX_b1fbb779d0ea4c9c0c35b982db",
+      "COLUMN_NAME": "createdAt",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "incident_history",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "incidents",
+      "INDEX_NAME": "IDX_bec1239769c9a705f8b2f5a1c6",
+      "COLUMN_NAME": "organizationId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "incidents",
+      "INDEX_NAME": "IDX_bec1239769c9a705f8b2f5a1c6",
+      "COLUMN_NAME": "status",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "incidents",
+      "INDEX_NAME": "idx_incidents_zone_status",
+      "COLUMN_NAME": "zoneId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "incidents",
+      "INDEX_NAME": "idx_incidents_zone_status",
+      "COLUMN_NAME": "status",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "incidents",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "organizations",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "readings",
+      "INDEX_NAME": "IDX_08c4886b265935849f46cf0497",
+      "COLUMN_NAME": "deviceId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "readings",
+      "INDEX_NAME": "IDX_08c4886b265935849f46cf0497",
+      "COLUMN_NAME": "recordedAt",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "readings",
+      "INDEX_NAME": "idx_readings_org_time",
+      "COLUMN_NAME": "organizationId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "readings",
+      "INDEX_NAME": "idx_readings_org_time",
+      "COLUMN_NAME": "recordedAt",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "readings",
+      "INDEX_NAME": "idx_readings_zone_time",
+      "COLUMN_NAME": "zoneId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "readings",
+      "INDEX_NAME": "idx_readings_zone_time",
+      "COLUMN_NAME": "recordedAt",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "readings",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "recommendations",
+      "INDEX_NAME": "IDX_bbc2cb22c9b07e69d91a07c3ad",
+      "COLUMN_NAME": "organizationId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "recommendations",
+      "INDEX_NAME": "IDX_bbc2cb22c9b07e69d91a07c3ad",
+      "COLUMN_NAME": "zoneId",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "recommendations",
+      "INDEX_NAME": "IDX_bbc2cb22c9b07e69d91a07c3ad",
+      "COLUMN_NAME": "status",
+      "SEQ_IN_INDEX": 3
+    },
+    {
+      "TABLE_NAME": "recommendations",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "rules",
+      "INDEX_NAME": "idx_rules_org_enabled",
+      "COLUMN_NAME": "organizationId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "rules",
+      "INDEX_NAME": "idx_rules_org_enabled",
+      "COLUMN_NAME": "enabled",
+      "SEQ_IN_INDEX": 2
+    },
+    {
+      "TABLE_NAME": "rules",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "schema_migrations",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "filename",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "sessions",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "users",
+      "INDEX_NAME": "FK_f3d6aea8fcca58182b2e80ce979",
+      "COLUMN_NAME": "organizationId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "users",
+      "INDEX_NAME": "IDX_97672ac88f789774dd47f7c8be",
+      "COLUMN_NAME": "email",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "users",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "zones",
+      "INDEX_NAME": "fk_zones_crop",
+      "COLUMN_NAME": "cropId",
+      "SEQ_IN_INDEX": 1
+    },
+    {
+      "TABLE_NAME": "zones",
+      "INDEX_NAME": "PRIMARY",
+      "COLUMN_NAME": "id",
+      "SEQ_IN_INDEX": 1
+    }
+  ],
+  "queryPlan": [
+    {
+      "EXPLAIN": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"0.71\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"table\": {\n        \"table_name\": \"readings\",\n        \"access_type\": \"range\",\n        \"possible_keys\": [\n          \"idx_readings_org_time\"\n        ],\n        \"key\": \"idx_readings_org_time\",\n        \"used_key_parts\": [\n          \"organizationId\",\n          \"recordedAt\"\n        ],\n        \"key_length\": \"1027\",\n        \"rows_examined_per_scan\": 1,\n        \"rows_produced_per_join\": 1,\n        \"filtered\": \"100.00\",\n        \"index_condition\": \"((`agrisense`.`readings`.`organizationId` = 'performance-check') and (`agrisense`.`readings`.`recordedAt` >= <cache>((now() - interval 7 day))))\",\n        \"cost_info\": {\n          \"read_cost\": \"0.61\",\n          \"eval_cost\": \"0.10\",\n          \"prefix_cost\": \"0.71\",\n          \"data_read_per_join\": \"3K\"\n        },\n        \"used_columns\": [\n          \"id\",\n          \"deviceId\",\n          \"organizationId\",\n          \"recordedAt\",\n          \"soilMoisture\"\n        ]\n      }\n    }\n  }\n}"
+    }
+  ]
+}

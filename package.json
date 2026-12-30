@@ -1,0 +1,25 @@
+{
+  "name": "agrisense",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "concurrently \"npm --prefix backend run start:dev\" \"npm --prefix frontend start\"",
+    "test": "npm --prefix backend test -- --runInBand",
+    "load:test": "node scripts/load-test.mjs",
+    "smoke:test": "node scripts/smoke-test.mjs",
+    "integration:test": "node scripts/integration-test.mjs",
+    "sse:test": "node scripts/sse-reconnect-test.mjs",
+    "frontend:test": "node scripts/frontend-test.mjs",
+    "e2e:test": "node scripts/e2e-browser.mjs",
+    "recovery:test": "node scripts/recovery-test.mjs",
+    "security:secrets": "node scripts/secret-scan.mjs",
+    "openapi:export": "node scripts/export-openapi.mjs",
+    "mysql:performance": "node scripts/mysql-performance-report.mjs",
+    "mysql:retention": "node scripts/mysql-retention-test.mjs",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "playwright": "^1.66.1"
+  }
+}

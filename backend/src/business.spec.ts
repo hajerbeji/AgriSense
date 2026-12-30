@@ -1,0 +1,28 @@
+import {thresholdHit,cooldownOpen,waterConsumption,resourceEfficiency,advisoryPriority,tenantAllowed} from './business';
+describe('AgriSense business rules',()=>{
+ test('low threshold triggers below value',()=>expect(thresholdHit(31,'<',32)).toBe(true));
+ test('low threshold does not trigger equal value',()=>expect(thresholdHit(32,'<',32)).toBe(false));
+ test('high threshold triggers above value',()=>expect(thresholdHit(39,'>',38)).toBe(true));
+ test('high threshold does not trigger below value',()=>expect(thresholdHit(37,'>',38)).toBe(false));
+ test('equal threshold triggers equal value',()=>expect(thresholdHit(20,'=',20)).toBe(true));
+ test('equal threshold rejects different value',()=>expect(thresholdHit(21,'=',20)).toBe(false));
+ test('cooldown allows first incident',()=>expect(cooldownOpen(undefined,new Date(),15)).toBe(true));
+ test('cooldown blocks recent incident',()=>expect(cooldownOpen(new Date(100000),new Date(100001),15)).toBe(false));
+ test('cooldown allows incident after window',()=>expect(cooldownOpen(new Date(0),new Date(900001),15)).toBe(true));
+ test('zero flow consumes zero water',()=>expect(waterConsumption(0,60)).toBe(0));
+ test('flow consumption is flow times minutes',()=>expect(waterConsumption(10,30)).toBe(300));
+ test('negative flow is clamped',()=>expect(waterConsumption(-4,30)).toBe(0));
+ test('negative duration is clamped',()=>expect(waterConsumption(4,-30)).toBe(0));
+ test('efficiency measures reduction from baseline',()=>expect(resourceEfficiency(100,70)).toBe(30));
+ test('efficiency may be negative for overuse',()=>expect(resourceEfficiency(100,120)).toBe(-20));
+ test('zero baseline avoids division by zero',()=>expect(resourceEfficiency(0,10)).toBe(0));
+ test('high moisture means normal priority',()=>expect(advisoryPriority(60)).toBe('Normal'));
+ test('mid moisture means medium priority',()=>expect(advisoryPriority(40)).toBe('Medium'));
+ test('low moisture means high priority',()=>expect(advisoryPriority(20)).toBe('High'));
+ test('tenant owner is allowed',()=>expect(tenantAllowed('org-a','org-a')).toBe(true));
+ test('cross tenant read is denied',()=>expect(tenantAllowed('org-a','org-b')).toBe(false));
+ test('threshold handles decimal values',()=>expect(thresholdHit(31.99,'<',32)).toBe(true));
+ test('cooldown exact boundary is allowed',()=>expect(cooldownOpen(new Date(0),new Date(900000),15)).toBe(true));
+ test('water calculation preserves decimal flow',()=>expect(waterConsumption(2.5,20)).toBe(50));
+ test('efficiency rounds to two decimals',()=>expect(resourceEfficiency(3,2)).toBe(33.33));
+});

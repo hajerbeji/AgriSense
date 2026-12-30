@@ -1,0 +1,82 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: agrisense, MYSQL_USER: agrisense, MYSQL_PASSWORD: agrisense }
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm install
+      - run: npm --prefix backend install
+      - run: npm --prefix frontend install
+      - run: npm --prefix backend run lint --if-present
+      - run: npm --prefix backend test -- --runInBand
+      - run: npm --prefix backend run test:coverage -- --runInBand
+      - run: npm run build
+      - name: Scan repository for secrets
+        run: npm run security:secrets
+      - name: Run API integration and smoke checks
+        env:
+          DATABASE_URL: mysql://agrisense:agrisense@127.0.0.1:3306/agrisense
+          JWT_SECRET: ci-test-secret-change-me
+          TYPEORM_SYNCHRONIZE: 'false'
+          RUN_MIGRATIONS: 'true'
+          SIMULATOR_ENABLED: 'false'
+        run: |
+          npm --prefix backend start > backend-ci.log 2>&1 &
+          API_PID=$!
+          trap 'kill $API_PID' EXIT
+          for i in {1..30}; do curl --fail http://127.0.0.1:3000/api/health && break || sleep 2; done
+          AGRISENSE_API=http://127.0.0.1:3000/api npm run integration:test
+          AGRISENSE_API=http://127.0.0.1:3000/api npm run smoke:test
+          AGRISENSE_API=http://127.0.0.1:3000 npm run openapi:export
+      - name: Upload generated OpenAPI
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-json
+          path: openapi.json
+      - name: Build container images
+        run: docker build -t agrisense-backend:${{ github.sha }} ./backend && docker build -t agrisense-frontend:${{ github.sha }} ./frontend
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: agrisense-backend:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+      - name: Scan frontend image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: agrisense-frontend:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage
+      - name: Publish images on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          REGISTRY: ${{ secrets.CONTAINER_REGISTRY }}
+          REGISTRY_USER: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: |
+          test -n "$REGISTRY" && test -n "$REGISTRY_USER" && test -n "$REGISTRY_PASSWORD"
+          echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+          docker tag agrisense-backend:${{ github.sha }} "$REGISTRY/agrisense/backend:${{ github.sha }}"
+          docker tag agrisense-frontend:${{ github.sha }} "$REGISTRY/agrisense/frontend:${{ github.sha }}"
+          docker push "$REGISTRY/agrisense/backend:${{ github.sha }}"
+          docker push "$REGISTRY/agrisense/frontend:${{ github.sha }}"

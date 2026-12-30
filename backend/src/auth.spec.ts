@@ -1,0 +1,10 @@
+import {AuthService} from './auth';
+describe('Auth sessions',()=>{
+  const users:any={findOne:jest.fn(),findOneBy:jest.fn()};const sessions:any={save:jest.fn(),findOne:jest.fn()};const audit:any={save:jest.fn()};const jwt:any={sign:jest.fn().mockReturnValue('access-token')};
+  const service=new AuthService(users,sessions,audit,jwt);
+  beforeEach(()=>jest.clearAllMocks());
+  test('login returns access and refresh tokens and audits the session',async()=>{users.findOne.mockResolvedValue({id:'u1',email:'a@a.com',passwordHash:await require('bcryptjs').hash('password123',4),name:'A',role:'ADMIN',organizationId:'o1'});const result=await service.login({email:'a@a.com',password:'password123'});expect(result.accessToken).toBe('access-token');expect(result.refreshToken).toHaveLength(96);expect(sessions.save).toHaveBeenCalled();expect(audit.save).toHaveBeenCalledWith(expect.objectContaining({action:'LOGIN'}));});
+  test('refresh rejects revoked session',async()=>{sessions.findOne.mockResolvedValue({revoked:true});await expect(service.refresh({refreshToken:'12345678901234567890'})).rejects.toThrow();});
+  test('refresh rotates the token and revokes the previous session',async()=>{const session={revoked:false,expiresAt:new Date(Date.now()+3600000),userId:'u1'};sessions.findOne.mockResolvedValue(session);users.findOneBy.mockResolvedValue({id:'u1',email:'a@a.com',role:'ADMIN',organizationId:'o1'});sessions.manager={transaction:async(fn:any)=>fn({getRepository:()=>({save:jest.fn()})})};const result=await service.refresh({refreshToken:'12345678901234567890'});expect(session.revoked).toBe(true);expect(result.refreshToken).toHaveLength(96);});
+  test('logout revokes an existing session',async()=>{const session:any={revoked:false};sessions.findOne.mockResolvedValue(session);users.findOneBy.mockResolvedValue({id:'u1',organizationId:'o1'});const result=await service.revoke({refreshToken:'12345678901234567890'});expect(result.revoked).toBe(true);expect(session.revoked).toBe(true);expect(sessions.save).toHaveBeenCalled();});
+});
